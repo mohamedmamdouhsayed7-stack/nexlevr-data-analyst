@@ -1,0 +1,32 @@
+name: CI — Tests & Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-all-quests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Test Quest 1 (Automated Report Pipeline)
+        working-directory: quest-1-automated-report-pipeline
+        run: |
+          pip install -r requirements.txt
+          python -m unittest discover -s tests -v
+
+      - name: Test Quest 2 (Business Sales & Demand Forecast)
+        working-directory: quest-2-business-forecast
+        run: |
+          pip install -r requirements.txt
+          python -m unittest discover -s tests -v

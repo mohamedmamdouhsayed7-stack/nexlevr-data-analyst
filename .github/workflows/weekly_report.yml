@@ -1,0 +1,49 @@
+name: Weekly E-Commerce & FX Report Pipeline
+
+on:
+  schedule:
+    # Runs every Monday at 08:00 UTC
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-weekly-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        working-directory: quest-1-automated-report-pipeline
+        run: pip install -r requirements.txt
+
+      - name: Run unit and integration tests
+        working-directory: quest-1-automated-report-pipeline
+        run: python -m unittest discover -s tests -v
+
+      - name: Execute weekly report pipeline
+        working-directory: quest-1-automated-report-pipeline
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: python -m src.pipeline
+
+      - name: Commit and push updated reports & dashboard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add quest-1-automated-report-pipeline/data quest-1-automated-report-pipeline/reports quest-1-automated-report-pipeline/docs docs
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "chore: automated weekly report refresh ($(date -u +'%Y-%m-%d'))"
+            git push
+          else
+            echo "No data changes to commit."
+          fi

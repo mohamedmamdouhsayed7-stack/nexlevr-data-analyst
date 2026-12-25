@@ -1,0 +1,11 @@
+business:
+  name: "Cedar & Bean Roastery"
+  industry: "Specialty Coffee & E-Commerce Retail"
+  currency: "USD"
+  prepared_for: "Business Owner & Operations Lead"
+
+forecast:
+  horizon_months: 6
+  holdout_months: 4
+  planning_band_z: 1.28  # ~80% planning range for Conservative vs Upside scenarios
+  safety_stock_pct: 12.0  # Recommended buffer inventory above base unit demand

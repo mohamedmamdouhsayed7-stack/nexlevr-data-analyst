@@ -1,0 +1,55 @@
+project:
+  name: "Global E-Commerce & FX Weekly Intelligence"
+  lookback_days: 35
+  user_agent: "NexlevrAutomatedReportPipeline/1.0 (https://github.com/mohamedmamdouhsayed7-stack/nexlevr-data-analyst)"
+
+brands:
+  - name: "Amazon"
+    article: "Amazon_(company)"
+    segment: "Marketplace"
+  - name: "Walmart"
+    article: "Walmart"
+    segment: "Omnichannel Retail"
+  - name: "Temu"
+    article: "Temu"
+    segment: "Cross-Border Value"
+  - name: "Shopify"
+    article: "Shopify"
+    segment: "Commerce SaaS"
+  - name: "Shein"
+    article: "Shein"
+    segment: "Fast Fashion"
+  - name: "Etsy"
+    article: "Etsy"
+    segment: "Specialty Marketplace"
+  - name: "AliExpress"
+    article: "AliExpress"
+    segment: "Cross-Border Marketplace"
+
+fx:
+  base_currency: "USD"
+  # Assumed weekly regional GMV exposure ($ USD equivalent) for FX sensitivity modeling
+  currencies:
+    - code: "EUR"
+      region: "Eurozone"
+      weekly_exposure_usd: 1200000
+    - code: "GBP"
+      region: "United Kingdom"
+      weekly_exposure_usd: 650000
+    - code: "JPY"
+      region: "Japan"
+      weekly_exposure_usd: 500000
+    - code: "CAD"
+      region: "Canada"
+      weekly_exposure_usd: 450000
+    - code: "AUD"
+      region: "Australia"
+      weekly_exposure_usd: 350000
+    - code: "CHF"
+      region: "Switzerland"
+      weekly_exposure_usd: 250000
+
+alerts:
+  wow_spike_threshold_pct: 15.0
+  wow_drop_threshold_pct: -15.0
+  fx_shift_threshold_pct: 1.5

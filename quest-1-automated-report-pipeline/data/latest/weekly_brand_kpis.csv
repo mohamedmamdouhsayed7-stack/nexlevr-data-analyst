@@ -1,0 +1,8 @@
+brand,segment,current_week_views,prior_week_views,wow_change_pct,daily_avg_current,daily_avg_28d,momentum_index,attention_share_pct,weekend_share_pct,status_flag
+Amazon,Marketplace,28262,35486,-20.36,4037.4,5202.9,0.776,41.83,27.52,DROP
+Walmart,Omnichannel Retail,19910,20559,-3.16,2844.3,3153.1,0.902,29.46,24.23,SOFTENING
+Temu,Cross-Border Value,5941,6664,-10.85,848.7,1004.4,0.845,8.79,27.66,SOFTENING
+Shopify,Commerce SaaS,4121,4780,-13.79,588.7,713.1,0.826,6.1,24.31,SOFTENING
+Shein,Fast Fashion,3876,3964,-2.22,553.7,625.5,0.885,5.74,31.45,STABLE
+Etsy,Specialty Marketplace,3076,3593,-14.39,439.4,543.8,0.808,4.55,25.88,SOFTENING
+AliExpress,Cross-Border Marketplace,2386,2943,-18.93,340.9,422.2,0.807,3.53,30.97,DROP
