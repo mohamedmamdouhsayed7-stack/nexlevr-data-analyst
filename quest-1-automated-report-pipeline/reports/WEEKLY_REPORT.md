@@ -2,7 +2,7 @@
 
 - **Reporting Period:** `2026-12-18` to `2026-12-24`
 - **Comparison Baseline:** `2026-12-11` to `2026-12-17`
-- **Last Automated Refresh:** `2026-12-25 08:03 UTC`
+- **Last Automated Refresh:** `2026-12-25 08:31 UTC`
 - **Live Data Sources:** Wikimedia REST Pageviews API & Frankfurter ECB FX API
 
 ## Headline Metrics

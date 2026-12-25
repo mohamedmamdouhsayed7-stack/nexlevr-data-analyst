@@ -8,19 +8,20 @@ from pathlib import Path
 import pymupdf
 
 from .forecaster import BusinessForecastBundle
+from .report_document import CEDAR_BEAN_LOGO_SVG, CHANNEL_SVGS, NEXLEVR_EMBLEM_SVG
 
 
-def _build_slide_sections(bundle: BusinessForecastBundle) -> list[tuple[str, str]]:
+def _build_slide_sections(bundle: BusinessForecastBundle, include_cover_svg: bool = True) -> list[tuple[str, str]]:
     """Return ordered (title, body_html) pairs shared across HTML and PDF slides."""
     month_rows = "".join(
         f"""
         <tr>
-          <td><b>{html.escape(m.month)}</b></td>
-          <td class="num">{m.base_units:,}</td>
-          <td class="num">{m.recommended_stock_units:,}</td>
-          <td class="num">${m.conservative_revenue:,.0f}</td>
-          <td class="num"><b>${m.base_revenue:,.0f}</b></td>
-          <td class="num">${m.upside_revenue:,.0f}</td>
+          <td class="mono"><b>{html.escape(m.month)}</b></td>
+          <td class="num mono">{m.base_units:,}</td>
+          <td class="num mono">{m.recommended_stock_units:,}</td>
+          <td class="num mono muted">${m.conservative_revenue:,.0f}</td>
+          <td class="num mono"><b>${m.base_revenue:,.0f}</b></td>
+          <td class="num mono">${m.upside_revenue:,.0f}</td>
         </tr>
         """
         for m in bundle.monthly_totals
@@ -29,11 +30,11 @@ def _build_slide_sections(bundle: BusinessForecastBundle) -> list[tuple[str, str
     ch_rows = "".join(
         f"""
         <tr>
-          <td><b>{html.escape(c.channel)}</b></td>
-          <td class="num">${c.last_6m_revenue:,.0f}</td>
-          <td class="num">${c.next_6m_base_revenue:,.0f}</td>
-          <td class="num">{c.expected_growth_pct:+.1f}%</td>
-          <td class="num">{c.share_of_forecast_pct:.1f}%</td>
+          <td><div class="entity-cell">{CHANNEL_SVGS.get(c.channel, '') if include_cover_svg else ''}<b>{html.escape(c.channel)}</b></div></td>
+          <td class="num mono muted">${c.last_6m_revenue:,.0f}</td>
+          <td class="num mono">${c.next_6m_base_revenue:,.0f}</td>
+          <td class="num mono">{c.expected_growth_pct:+.1f}%</td>
+          <td class="num mono">{c.share_of_forecast_pct:.1f}%</td>
         </tr>
         """
         for c in bundle.channel_summaries
@@ -41,10 +42,10 @@ def _build_slide_sections(bundle: BusinessForecastBundle) -> list[tuple[str, str
 
     bm_rows = "".join(
         f"""
-        <tr>
+        <tr class="{'selected-row' if bm.is_selected else ''}">
           <td><b>{html.escape(bm.model_name)}</b></td>
-          <td class="num">&plusmn;{bm.mape_pct:.1f}%</td>
-          <td class="num">&plusmn;${bm.mae_usd:,.0f}</td>
+          <td class="num mono">&plusmn;{bm.mape_pct:.1f}%</td>
+          <td class="num mono">&plusmn;${bm.mae_usd:,.0f}</td>
           <td>{html.escape(bm.plain_note)}</td>
         </tr>
         """
@@ -56,16 +57,26 @@ def _build_slide_sections(bundle: BusinessForecastBundle) -> list[tuple[str, str
         for a in bundle.action_plan
     )
 
+    cover_lockup = (
+        f'<div class="cover-lockup">{CEDAR_BEAN_LOGO_SVG}'
+        f'<div><div class="cover-kicker">{html.escape(bundle.industry)}</div>'
+        f'<div class="cover-meta">Prepared for Business Owner &bull; Horizon {html.escape(bundle.forecast_months[0])} – {html.escape(bundle.forecast_months[-1])}</div>'
+        f'</div></div>'
+        if include_cover_svg
+        else ""
+    )
+
     return [
         (
             f"{bundle.business_name}: 6-Month Sales & Demand Forecast",
             f"""
+            {cover_lockup}
             <p class="lead">Plain-language sales outlook, inventory guide, and cash-flow planning range for <b>{html.escape(bundle.forecast_months[0])} – {html.escape(bundle.forecast_months[-1])}</b>.</p>
             <div class="kpi-row">
-              <div class="kpi-box"><div class="lbl">Expected 6m Sales</div><div class="val">${bundle.next_6m_base_revenue:,.0f}</div><div class="sub">{bundle.next_6m_growth_pct:+.1f}% vs last year</div></div>
-              <div class="kpi-box"><div class="lbl">Conservative Floor</div><div class="val">${bundle.next_6m_conservative_revenue:,.0f}</div><div class="sub">Safe fixed-cost budget</div></div>
-              <div class="kpi-box"><div class="lbl">Upside Potential</div><div class="val">${bundle.next_6m_upside_revenue:,.0f}</div><div class="sub">Strong spring promo case</div></div>
-              <div class="kpi-box"><div class="lbl">Model Accuracy</div><div class="val">&plusmn;{bundle.backtest_mape_pct:.1f}%</div><div class="sub">Tested on last {len(bundle.backtest_points)} months</div></div>
+              <div class="kpi-box kpi-dark"><div class="lbl">Expected 6m Sales</div><div class="val mono">${bundle.next_6m_base_revenue:,.0f}</div><div class="sub">{bundle.next_6m_growth_pct:+.1f}% vs last year</div></div>
+              <div class="kpi-box"><div class="lbl">Conservative Floor</div><div class="val mono">${bundle.next_6m_conservative_revenue:,.0f}</div><div class="sub">Safe fixed-cost budget</div></div>
+              <div class="kpi-box"><div class="lbl">Upside Potential</div><div class="val mono">${bundle.next_6m_upside_revenue:,.0f}</div><div class="sub">Strong spring promo case</div></div>
+              <div class="kpi-box"><div class="lbl">Model Accuracy</div><div class="val mono">&plusmn;{bundle.backtest_mape_pct:.1f}%</div><div class="sub">Tested on last {len(bundle.backtest_points)} months</div></div>
             </div>
             """,
         ),
@@ -75,7 +86,7 @@ def _build_slide_sections(bundle: BusinessForecastBundle) -> list[tuple[str, str
             <ul>
               <li>Steady underlying growth of <b>{bundle.monthly_growth_rate_pct:+.1f}% per month</b> across all channels.</li>
               <li>Clear seasonal pattern: <b>{html.escape(bundle.peak_month_label)}</b> peaks at <b>{bundle.peak_month_lift_pct:+.1f}%</b> above average, while <b>{html.escape(bundle.low_month_label)}</b> dips to <b>{bundle.low_month_dip_pct:+.1f}%</b>.</li>
-              <li>Why it matters: Q1 budgets should follow seasonal demand—not December holiday volume.</li>
+              <li>Why it matters: Q1 budgets should follow seasonal demand&mdash;not December holiday volume.</li>
             </ul>
             <img class="slide-chart" src="charts/total_revenue_forecast.png" alt="Sales History and Forecast" />
             """,
@@ -134,16 +145,16 @@ def _build_slide_sections(bundle: BusinessForecastBundle) -> list[tuple[str, str
             "Three Practical Decisions for the Next 6 Months",
             f"""
             <ul class="big-list">{actions_list}</ul>
-            <p class="footer-note">Prepared from 24 months of sales history &bull; Try interactive What-If scenarios in the Forecast Document tab.</p>
+            <p class="footer-note">Prepared from 24 months of sales history &bull; Try interactive What-If scenarios in the Business Forecast tab.</p>
             """,
         ),
     ]
 
 
 def generate_html_slides(output_path: Path, bundle: BusinessForecastBundle) -> None:
-    """Write a responsive keyboard-navigable HTML slide deck with progress bar and dots."""
+    """Write a responsive keyboard-navigable editorial HTML slide deck."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    slides = _build_slide_sections(bundle)
+    slides = _build_slide_sections(bundle, include_cover_svg=True)
 
     slides_html = "\n".join(
         f"""
@@ -168,81 +179,100 @@ def generate_html_slides(output_path: Path, bundle: BusinessForecastBundle) -> N
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{html.escape(bundle.business_name)} — Owner Forecast Slides</title>
+  <title>{html.escape(bundle.business_name)} &mdash; Owner Forecast Slides</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * {{ box-sizing: border-box; }}
     body {{
       margin: 0;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1e293b 0%, #020617 100%);
-      color: #0f172a;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #141619;
+      color: #141619;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
     }}
+    .mono {{ font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }}
     .topbar {{
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 24px;
-      color: #e2e8f0;
-      font-size: 0.86rem;
-      border-bottom: 1px solid #1e293b;
+      padding: 11px 24px;
+      color: #A1A6B3;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #26292E;
       flex-wrap: wrap;
       gap: 10px;
     }}
-    .topbar a {{ color: #93c5fd; text-decoration: none; font-weight: 600; margin-right: 14px; }}
-    .progress-track {{ height: 3px; background: #1e293b; width: 100%; }}
-    .progress-fill {{ height: 100%; background: #3b82f6; width: {100 / len(slides):.2f}%; transition: width 0.25s ease; }}
+    .nav-links {{ display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }}
+    .brand-lockup {{ display: flex; align-items: center; gap: 9px; font-weight: 700; color: #FFFFFF; }}
+    .topbar a {{ color: #A1A6B3; text-decoration: none; font-weight: 600; }}
+    .topbar a:hover, .topbar a.active {{ color: #FFFFFF; }}
+    .progress-track {{ height: 3px; background: #26292E; width: 100%; }}
+    .progress-fill {{ height: 100%; background: #0E7C66; width: {100 / len(slides):.2f}%; transition: width 0.25s ease; }}
     .stage {{
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 22px;
+      background-image: radial-gradient(#26292E 1px, transparent 1px);
+      background-size: 22px 22px;
     }}
     .slide {{
       display: none;
       width: 100%;
       max-width: 1060px;
       min-height: 590px;
-      background: #ffffff;
+      background: #FFFFFF;
+      border: 1px solid #E7E5DF;
       border-radius: 18px;
-      padding: 36px 44px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
+      padding: 38px 46px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
       flex-direction: column;
       justify-content: space-between;
     }}
     .slide.active {{ display: flex; }}
     .slide-tag {{
       display: inline-block;
-      font-size: 0.74rem;
-      font-weight: 700;
+      font-size: 0.72rem;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #2563eb;
-      background: #dbeafe;
+      color: #0E7C66;
+      background: #E6F4F0;
       padding: 3px 9px;
       border-radius: 999px;
       margin-bottom: 8px;
     }}
-    h2 {{ margin: 0 0 16px; font-size: 1.75rem; color: #0f172a; letter-spacing: -0.02em; }}
+    h2 {{ margin: 0 0 16px; font-size: 1.72rem; color: #141619; letter-spacing: -0.025em; font-weight: 800; }}
     .slide-body {{ flex: 1; font-size: 1rem; line-height: 1.55; }}
-    .lead {{ font-size: 1.12rem; color: #334155; margin-bottom: 24px; }}
-    .kpi-row {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-top: 20px; }}
-    .kpi-box {{ background: #f8fafc; border: 1px solid #e2e8f0; border-top: 3px solid #2563eb; border-radius: 12px; padding: 18px; }}
-    .kpi-box .lbl {{ font-size: 0.75rem; text-transform: uppercase; color: #64748b; font-weight: 700; }}
-    .kpi-box .val {{ font-size: 1.68rem; font-weight: 800; margin: 6px 0 4px; color: #0f172a; }}
-    .kpi-box .sub {{ font-size: 0.84rem; color: #475569; }}
-    .slide-chart {{ width: 100%; max-height: 295px; object-fit: contain; margin-top: 10px; border: 1px solid #e2e8f0; border-radius: 8px; }}
-    table {{ width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 10px; }}
-    th, td {{ padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }}
-    th {{ background: #f8fafc; font-size: 0.76rem; text-transform: uppercase; color: #475569; }}
-    th.num, td.num {{ text-align: right; font-variant-numeric: tabular-nums; }}
+    .cover-lockup {{ display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: #F7F6F3; border: 1px solid #E7E5DF; border-radius: 12px; margin-bottom: 18px; }}
+    .cover-kicker {{ font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #B45309; }}
+    .cover-meta {{ font-size: 0.88rem; color: #646873; }}
+    .lead {{ font-size: 1.1rem; color: #363940; margin-bottom: 22px; }}
+    .kpi-row {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 16px; }}
+    .kpi-box {{ background: #F7F6F3; border: 1px solid #E7E5DF; border-radius: 12px; padding: 18px; }}
+    .kpi-dark {{ background: #141619; border-color: #141619; color: #FFFFFF; }}
+    .kpi-box .lbl {{ font-size: 0.72rem; text-transform: uppercase; color: #646873; font-weight: 700; letter-spacing: 0.05em; }}
+    .kpi-dark .lbl, .kpi-dark .sub {{ color: #A1A6B3; }}
+    .kpi-box .val {{ font-size: 1.65rem; font-weight: 800; margin: 6px 0 4px; }}
+    .kpi-box .sub {{ font-size: 0.82rem; color: #646873; }}
+    .slide-chart {{ width: 100%; max-height: 295px; object-fit: contain; margin-top: 10px; border: 1px solid #E7E5DF; border-radius: 10px; }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 0.89rem; margin-top: 10px; }}
+    th, td {{ padding: 8px 10px; border-bottom: 1px solid #E7E5DF; text-align: left; }}
+    th {{ background: #FAF9F6; font-size: 0.73rem; text-transform: uppercase; color: #646873; letter-spacing: 0.04em; }}
+    tr.selected-row {{ background: #F0FAF7; }}
+    th.num, td.num {{ text-align: right; }}
+    .muted {{ color: #646873; }}
+    .entity-cell {{ display: flex; align-items: center; gap: 8px; }}
     .two-col {{ display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; }}
     @media (max-width: 820px) {{ .two-col {{ grid-template-columns: 1fr; }} }}
-    .big-list li {{ margin-bottom: 16px; font-size: 1.05rem; }}
-    .footer-note {{ margin-top: 24px; color: #64748b; font-size: 0.88rem; }}
+    .big-list li {{ margin-bottom: 16px; font-size: 1.04rem; }}
+    .footer-note {{ margin-top: 24px; color: #646873; font-size: 0.86rem; }}
     .controls {{
       display: flex;
       justify-content: center;
@@ -254,27 +284,30 @@ def generate_html_slides(output_path: Path, bundle: BusinessForecastBundle) -> N
     .nav-btn {{
       padding: 9px 18px;
       border-radius: 8px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #ffffff;
+      border: 1px solid #26292E;
+      background: #1E2025;
+      color: #FFFFFF;
       font-weight: 600;
       cursor: pointer;
+      font-family: inherit;
     }}
-    .nav-btn:hover {{ background: #2563eb; border-color: #2563eb; }}
+    .nav-btn:hover {{ background: #0E7C66; border-color: #0E7C66; }}
     .dots {{ display: flex; gap: 8px; align-items: center; }}
-    .dot {{ width: 10px; height: 10px; border-radius: 999px; border: none; background: #475569; cursor: pointer; padding: 0; }}
-    .dot.active {{ background: #60a5fa; width: 22px; }}
-    #counter {{ color: #cbd5e1; font-size: 0.88rem; }}
+    .dot {{ width: 9px; height: 9px; border-radius: 999px; border: none; background: #4B5563; cursor: pointer; padding: 0; transition: all 0.2s; }}
+    .dot.active {{ background: #6EE7B7; width: 22px; }}
+    #counter {{ color: #A1A6B3; font-size: 0.86rem; }}
   </style>
 </head>
 <body>
   <div class="topbar">
-    <div>
+    <div class="nav-links">
+      <span class="brand-lockup">{NEXLEVR_EMBLEM_SVG} Nexlevr Analytics</span>
       <a href="../index.html">Quest 1: Weekly Pipeline</a>
-      <a href="index.html">Quest 2: Forecast Document &amp; Simulator</a>
-      <a href="downloads/Business_Owner_Forecast_Slides.pdf" download>Download Slides (.pdf)</a>
+      <a href="index.html">Quest 2: Business Forecast</a>
+      <a class="active" href="slides.html">Quest 2: Owner Slides</a>
+      <a href="downloads/Business_Owner_Forecast_Slides.pdf" download>&#8595; Slides (.pdf)</a>
     </div>
-    <span>Use &larr; / &rarr; arrow keys or dots to navigate</span>
+    <span>Use &larr; / &rarr; arrow keys or dots</span>
   </div>
   <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
   <main class="stage">
@@ -283,7 +316,7 @@ def generate_html_slides(output_path: Path, bundle: BusinessForecastBundle) -> N
   <div class="controls">
     <button id="prevBtn" class="nav-btn" type="button">&larr; Previous</button>
     <div class="dots">{dots_html}</div>
-    <span id="counter">1 / {len(slides)}</span>
+    <span class="mono" id="counter">1 / {len(slides)}</span>
     <button id="nextBtn" class="nav-btn" type="button">Next &rarr;</button>
   </div>
   <script>
@@ -318,7 +351,7 @@ def generate_pdf_slides(
 ) -> None:
     """Render a 16:9 widescreen PDF presentation deck (one slide per page)."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    slides = _build_slide_sections(bundle)
+    slides = _build_slide_sections(bundle, include_cover_svg=False)
     mediabox = pymupdf.Rect(0, 0, 842, 474)
     where = mediabox + (36, 26, -36, -26)
     archive = pymupdf.Archive(str(chart_paths["revenue_forecast"].parent))
@@ -330,23 +363,25 @@ def generate_pdf_slides(
         <html>
         <head>
           <style>
-            body {{ font-family: sans-serif; color: #0f172a; font-size: 10.5pt; line-height: 1.4; }}
-            .tag {{ font-size: 8.5pt; color: #2563eb; font-weight: bold; text-transform: uppercase; }}
-            h2 {{ font-size: 17pt; margin: 3pt 0 9pt; color: #0f172a; border-bottom: 1.5pt solid #cbd5e1; padding-bottom: 4pt; }}
-            .lead {{ font-size: 11pt; color: #334155; margin-bottom: 12pt; }}
+            body {{ font-family: sans-serif; color: #141619; font-size: 10.5pt; line-height: 1.4; }}
+            .tag {{ font-size: 8.5pt; color: #0E7C66; font-weight: bold; text-transform: uppercase; }}
+            h2 {{ font-size: 17pt; margin: 3pt 0 9pt; color: #141619; border-bottom: 1.5pt solid #E7E5DF; padding-bottom: 4pt; }}
+            .lead {{ font-size: 11pt; color: #363940; margin-bottom: 12pt; }}
             .kpi-row {{ display: table; width: 100%; border-spacing: 8pt 0; margin-top: 10pt; }}
-            .kpi-box {{ display: table-cell; width: 25%; border: 1px solid #cbd5e1; background-color: #f8fafc; padding: 10pt; }}
-            .lbl {{ font-size: 8pt; color: #64748b; text-transform: uppercase; }}
-            .val {{ font-size: 15pt; font-weight: bold; color: #0f172a; margin: 4pt 0; }}
-            .sub {{ font-size: 8.5pt; color: #475569; }}
+            .kpi-box {{ display: table-cell; width: 25%; border: 1px solid #E7E5DF; background-color: #F7F6F3; padding: 10pt; }}
+            .kpi-dark {{ background-color: #141619; border-color: #141619; color: #ffffff; }}
+            .lbl {{ font-size: 8pt; color: #646873; text-transform: uppercase; }}
+            .kpi-dark .lbl, .kpi-dark .sub {{ color: #d1d5db; }}
+            .val {{ font-size: 15pt; font-weight: bold; margin: 4pt 0; }}
+            .sub {{ font-size: 8.5pt; color: #646873; }}
             img {{ width: 72%; margin-top: 5pt; }}
             table {{ width: 100%; border-collapse: collapse; font-size: 9pt; margin-top: 6pt; }}
-            th {{ background-color: #0f172a; color: #ffffff; padding: 5.5pt; text-align: left; }}
-            td {{ border-bottom: 1px solid #e2e8f0; padding: 5pt 5.5pt; }}
+            th {{ background-color: #141619; color: #ffffff; padding: 5.5pt; text-align: left; }}
+            td {{ border-bottom: 1px solid #E7E5DF; padding: 5pt 5.5pt; }}
             th.num, td.num {{ text-align: right; }}
             ul {{ margin: 5pt 0 8pt 16pt; padding: 0; }}
             li {{ margin-bottom: 5pt; }}
-            .footer-note {{ color: #64748b; font-size: 9pt; margin-top: 12pt; }}
+            .footer-note {{ color: #646873; font-size: 9pt; margin-top: 12pt; }}
           </style>
         </head>
         <body>

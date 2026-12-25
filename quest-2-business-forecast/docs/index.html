@@ -4,105 +4,219 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cedar &amp; Bean Roastery — Interactive Business Owner Forecast</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9; --surface: #ffffff; --border: #e2e8f0;
-      --text: #0f172a; --muted: #475569; --accent: #2563eb;
-      --pos: #15803d; --neg: #b91c1c;
+      --bg: #F7F6F3;
+      --surface: #FFFFFF;
+      --surface-soft: #FAF9F6;
+      --border: #E7E5DF;
+      --ink: #141619;
+      --muted: #646873;
+      --accent: #0E7C66;
+      --amber: #B45309;
+      --pos: #0E7C66;
+      --pos-bg: #E6F4F0;
+      --neg: #C2410C;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
-    .nav { background: #020617; color: #fff; padding: 10px 24px; font-size: 0.86rem; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid #1e293b; }
-    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
-    .nav a { color: #94a3b8; text-decoration: none; font-weight: 600; }
-    .nav a.active { color: #60a5fa; text-decoration: underline; text-underline-offset: 4px; }
-    .hero { background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #065f46 100%); color: #fff; padding: 32px 24px 48px; }
-    .hero-inner { max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
-    h1 { margin: 0 0 6px; font-size: 1.82rem; letter-spacing: -0.02em; }
-    .subtitle { margin: 0; color: #cbd5e1; font-size: 0.92rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
-    .btn { display: inline-block; padding: 9px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #fff; text-decoration: none; font-weight: 600; font-size: 0.84rem; cursor: pointer; }
-    .btn:hover { background: rgba(255,255,255,0.18); }
-    .btn-primary { background: var(--accent); border-color: #3b82f6; }
-    .container { max-width: 1180px; margin: -26px auto 0; padding: 0 20px 56px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05); }
-    .kpi-card { margin-bottom: 0; border-top: 3px solid var(--accent); }
-    .kpi-lbl { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
-    .kpi-val { font-size: 1.65rem; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.02em; }
-    .kpi-sub { font-size: 0.84rem; color: var(--muted); }
-    h2 { margin: 0 0 12px; font-size: 1.12rem; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .nav {
+      background: #141619;
+      color: #F7F6F3;
+      padding: 11px 24px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      border-bottom: 1px solid #26292E;
+    }
+    .brand-lockup { display: flex; align-items: center; gap: 9px; font-weight: 700; color: #FFFFFF; }
+    .nav-links { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+    .nav a { color: #A1A6B3; text-decoration: none; font-weight: 600; font-size: 0.84rem; }
+    .nav a:hover { color: #FFFFFF; }
+    .nav a.active { color: #FFFFFF; border-bottom: 2px solid #0E7C66; padding-bottom: 2px; }
+    .masthead {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 24px 26px;
+      background-image: radial-gradient(#E2DFD7 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .masthead-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .title-group { display: flex; align-items: center; gap: 15px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+      background: #FEF3C7;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.82rem; letter-spacing: -0.03em; font-weight: 800; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-soft); border-color: #C7C3B8; }
+    .btn-primary { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+    .btn-primary:hover { background: #26292E; }
+    .container { max-width: 1180px; margin: 22px auto 0; padding: 0 20px 56px; }
+    .bento-top { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 1020px) { .bento-top { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .bento-top { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(20, 22, 25, 0.04);
+    }
+    .kpi-card { margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between; }
+    .kpi-featured { background: #141619; color: #FFFFFF; border-color: #141619; }
+    .kpi-featured .kpi-lbl, .kpi-featured .kpi-sub { color: #A1A6B3; }
+    .kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .kpi-lbl { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    .kpi-val { font-size: 1.62rem; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.025em; }
+    .kpi-sub { font-size: 0.81rem; color: var(--muted); }
+    .delta-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; background: var(--pos-bg); color: var(--pos); }
+    h2 { margin: 0 0 12px; font-size: 1.06rem; font-weight: 800; letter-spacing: -0.01em; }
     .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: end; }
-    .sim-field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
-    .sim-field select, .sim-field input[type="range"], .sim-field input[type="file"] { width: 100%; }
-    .sim-field select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: #fff; }
+    .sim-field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .sim-field select, .sim-field input[type="range"], .sim-field input[type="file"] { width: 100%; accent-color: #0E7C66; }
+    .sim-field select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.89rem; background: var(--surface-soft); font-family: inherit; }
     .sim-note { font-size: 0.82rem; color: var(--muted); margin-top: 10px; }
     .chart-box { position: relative; height: 320px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
     img.chart { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-    th { background: #f8fafc; font-size: 0.76rem; text-transform: uppercase; color: var(--muted); }
-    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    th { background: var(--surface-soft); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+    tbody tr:hover { background: var(--surface-soft); }
+    tr.selected-row { background: #F0FAF7; }
+    th.num, td.num { text-align: right; }
+    .muted { color: var(--muted); }
     .pos { color: var(--pos); font-weight: 700; }
     .neg { color: var(--neg); font-weight: 700; }
+    .entity-cell { display: flex; align-items: center; gap: 8px; }
+    .share-cell { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 72px; }
+    .mini-bar-track { width: 68px; height: 5px; background: #EFECE5; border-radius: 999px; overflow: hidden; }
+    .mini-bar { height: 100%; border-radius: 999px; background: #0E7C66; }
+    .win-badge { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; background: #0E7C66; color: #FFFFFF; }
     .action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .action-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: #f8fafc; }
-    .action-card h3 { margin: 6px 0; font-size: 1rem; }
-    .action-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
-    .action-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; color: #1d4ed8; background: #dbeafe; padding: 2px 8px; border-radius: 999px; }
-    .pill-btn { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; font-weight: 600; font-size: 0.82rem; cursor: pointer; }
-    .pill-btn:hover { background: #e2e8f0; }
+    .action-card { border: 1px solid var(--border); border-radius: 11px; padding: 15px 17px; background: var(--surface-soft); }
+    .action-card h3 { margin: 7px 0; font-size: 0.98rem; }
+    .action-card p { margin: 0; font-size: 0.89rem; color: var(--muted); }
+    .action-tag { display: inline-block; font-size: 0.72rem; font-weight: 800; color: var(--amber); background: #FEF3C7; padding: 2px 8px; border-radius: 999px; }
+    .pill-btn { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-soft); font-weight: 700; font-size: 0.81rem; cursor: pointer; font-family: inherit; }
+    .pill-btn:hover { background: #ECEAE4; }
   </style>
 </head>
 <body>
   <nav class="nav">
     <div class="nav-links">
-      <span><strong>Nexlevr Data Analyst Portfolio</strong></span>
+      <span class="brand-lockup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#0E7C66"/><path d="M7 15.5L10.5 11.5L13.5 13.8L17.5 8.5" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.5" cy="8.5" r="1.6" fill="#F59E0B"/></svg> Nexlevr Analytics</span>
       <a href="../index.html">Quest 1: Weekly Pipeline</a>
-      <a class="active" href="index.html">Quest 2: Forecast Document &amp; Simulator</a>
+      <a class="active" href="index.html">Quest 2: Business Forecast</a>
       <a href="slides.html">Quest 2: Owner Slides</a>
     </div>
   </nav>
 
-  <section class="hero">
-    <div class="hero-inner">
-      <div>
-        <h1 id="pageTitle">Cedar &amp; Bean Roastery — 6-Month Business Forecast</h1>
-        <p class="subtitle">Plain-language sales, inventory &amp; What-If planning simulator (2027-01 to 2027-06)</p>
+  <section class="masthead">
+    <div class="masthead-inner">
+      <div class="title-group">
+        <svg width="42" height="42" viewBox="0 0 44 44" fill="none" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#141619"/><ellipse cx="18.5" cy="23" rx="7.5" ry="10.5" transform="rotate(-18 18.5 23)" fill="#B45309"/><path d="M16 14.5C18.5 19.5 18.2 25.5 21 31" stroke="#F7F6F3" stroke-width="1.8" stroke-linecap="round"/><path d="M24 29L29 22.5L32.5 25L37 16.5" stroke="#6EE7B7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="16.5" r="2" fill="#6EE7B7"/></svg>
+        <div>
+          <span class="eyebrow">Business Owner Forecast &bull; Quest 2</span>
+          <h1 id="pageTitle">Cedar &amp; Bean Roastery &mdash; 6-Month Outlook</h1>
+          <p class="subtitle">Plain-language sales, inventory &amp; What-If planning simulator (<span class="mono">2027-01</span> to <span class="mono">2027-06</span>)</p>
+        </div>
       </div>
       <div class="actions">
-        <a class="btn btn-primary" href="slides.html">Open Owner Slide Deck &rarr;</a>
-        <a class="btn" href="downloads/Business_Owner_Forecast_Report.pdf" download>Document (.pdf)</a>
+        <a class="btn btn-primary" href="slides.html">Open Owner Slides &rarr;</a>
+        <a class="btn" href="downloads/Business_Owner_Forecast_Report.pdf" download>Report (.pdf)</a>
         <a class="btn" href="downloads/Business_Owner_Forecast_Slides.pdf" download>Slides (.pdf)</a>
-        <a class="btn" href="downloads/sales_demand_forecast.xlsx" download>Excel Plan (.xlsx)</a>
+        <a class="btn" href="downloads/sales_demand_forecast.xlsx" download>Excel (.xlsx)</a>
       </div>
     </div>
   </section>
 
   <div class="container">
-    <section class="kpi-grid">
-      <div class="card kpi-card">
-        <div class="kpi-lbl">Simulated 6-Month Sales</div>
-        <div class="kpi-val" id="kpiBase">$521,145</div>
-        <div class="kpi-sub pos" id="kpiSub">+36.1% vs same 6m last year</div>
+    <section class="bento-top">
+      <div class="card kpi-card kpi-featured">
+        <div>
+          <div class="kpi-lbl">Simulated 6-Month Sales</div>
+          <div class="kpi-val mono" id="kpiBase">$521,145</div>
+        </div>
+        <div class="kpi-sub">
+          <span class="delta-pill" id="kpiSub">&#9650; +36.1% vs same 6m last year</span>
+        </div>
       </div>
       <div class="card kpi-card">
-        <div class="kpi-lbl">Conservative Budget Floor</div>
-        <div class="kpi-val" id="kpiCons">$488,912</div>
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-lbl">Conservative Budget Floor</div>
+            <div class="kpi-val mono" id="kpiCons">$488,912</div>
+          </div>
+          <svg width="100" height="26" viewBox="0 0 100 26" aria-hidden="true"><polyline fill="none" stroke="#0E7C66" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" points="2.0,22.2 10.7,23.0 19.5,20.5 28.2,18.1 36.9,16.8 45.6,17.5 54.4,17.3 63.1,15.6 71.8,12.4 80.5,10.8 89.3,8.5 98.0,4.0"/><circle cx="98.0" cy="4.0" r="2.4" fill="#0E7C66"/></svg>
+        </div>
         <div class="kpi-sub">Safe baseline for fixed expenses</div>
       </div>
       <div class="card kpi-card">
-        <div class="kpi-lbl">Upside Potential</div>
-        <div class="kpi-val" id="kpiUp">$553,377</div>
-        <div class="kpi-sub">If seasonal &amp; promo demand outperforms</div>
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-lbl">Upside Potential</div>
+            <div class="kpi-val mono" id="kpiUp">$553,377</div>
+          </div>
+          <svg width="100" height="26" viewBox="0 0 100 26" aria-hidden="true"><polyline fill="none" stroke="#B45309" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" points="2.0,20.5 21.2,23.0 40.4,13.4 59.6,8.2 78.8,4.0 98.0,6.2"/><circle cx="98.0" cy="6.2" r="2.4" fill="#B45309"/></svg>
+        </div>
+        <div class="kpi-sub">If spring demand outperforms</div>
       </div>
       <div class="card kpi-card">
-        <div class="kpi-lbl">Backtest Accuracy</div>
-        <div class="kpi-val" id="kpiMape">&plusmn;2.1%</div>
-        <div class="kpi-sub">Outperforms naive baselines on 4m holdout</div>
+        <div>
+          <div class="kpi-lbl">Backtest Accuracy</div>
+          <div class="kpi-val mono pos" id="kpiMape">&plusmn;2.1%</div>
+        </div>
+        <div class="kpi-sub">Beat naive baselines on 4m holdout</div>
       </div>
     </section>
 
@@ -125,15 +239,15 @@
           </select>
         </div>
         <div class="sim-field">
-          <label for="growthSlider">Promo / Growth Adjustment: <strong id="growthVal">+0%</strong></label>
+          <label for="growthSlider">Promo / Growth Adjustment: <strong class="mono" id="growthVal">+0%</strong></label>
           <input id="growthSlider" type="range" min="-15" max="25" step="1" value="0" />
         </div>
         <div class="sim-field">
-          <label for="bufferSlider">Inventory Safety Buffer: <strong id="bufferVal">12%</strong></label>
+          <label for="bufferSlider">Inventory Safety Buffer: <strong class="mono" id="bufferVal">12%</strong></label>
           <input id="bufferSlider" type="range" min="5" max="25" step="1" value="12" />
         </div>
         <div class="sim-field">
-          <label for="csvUpload">Try Your Own Monthly CSV (month, revenue_usd, units_sold)</label>
+          <label for="csvUpload">Try Your Own CSV (month, revenue_usd, units_sold)</label>
           <input id="csvUpload" type="file" accept=".csv" />
         </div>
       </div>
@@ -141,7 +255,7 @@
     </section>
 
     <section class="card">
-      <h2>Interactive 24-Month History &amp; 6-Month Forecast Fan</h2>
+      <h2>24-Month History &amp; 6-Month Forecast Fan</h2>
       <div class="chart-box"><canvas id="liveForecastChart"></canvas></div>
     </section>
 
@@ -160,7 +274,7 @@
 
     <section class="card">
       <h2>What This Means in Plain English</h2>
-      <ul><li>Expected 6-month revenue is $521,145 (planning range: $488,912 conservative to $553,377 upside), representing +36.1% growth compared to the same 6 months last year.</li>
+      <ul style="margin:0;padding-left:18px;"><li>Expected 6-month revenue is $521,145 (planning range: $488,912 conservative to $553,377 upside), representing +36.1% growth compared to the same 6 months last year.</li>
 <li>Forecast reliability check: when tested on the last 4 months of actual sales, the model stayed within ±2.1% on average (~$1,791 per month).</li>
 <li>Seasonal rhythm to plan around: February is typically your quietest month (-11.0% vs annual average), while December is your biggest surge (+19.4%). Expect a natural post-holiday dip in January ($80,668) followed by steady recovery to $91,811 by June.</li>
 <li>Channel momentum: Online Store drives the largest share (47.4% of revenue), while Subscriptions is growing fastest (+12.5% vs the last 6 months).</li></ul>
@@ -172,7 +286,7 @@
         <img class="chart" src="charts/channel_demand_outlook.png" alt="Channel Demand Outlook" />
       </div>
       <div class="card" style="margin-bottom:0;">
-        <h2>Why We Chose This Method (Model Benchmark)</h2>
+        <h2>Why We Chose This Method</h2>
         <img class="chart" src="charts/model_benchmark.png" alt="Model Benchmark Comparison" />
       </div>
     </section>
@@ -183,70 +297,94 @@
         <table>
           <thead>
             <tr>
-              <th>Channel</th><th class="num">Last 6m Actual</th><th class="num">Next 6m Forecast</th>
+              <th>Channel</th><th class="num">Last 6m</th><th class="num">Next 6m</th>
               <th class="num">Change</th><th class="num">Share</th><th class="num">Units</th>
             </tr>
           </thead>
           <tbody>
         <tr>
-          <td><strong>Online Store</strong></td>
-          <td class="num">$231,392</td>
-          <td class="num">$246,992</td>
-          <td class="num pos">+6.7%</td>
-          <td class="num">47.4%</td>
-          <td class="num">6,916</td>
+          <td><div class="entity-cell"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#E6F4F0"/><circle cx="12" cy="12" r="5.5" stroke="#0E7C66" stroke-width="1.8"/><path d="M6.5 12H17.5M12 6.5C13.8 8.3 13.8 15.7 12 17.5" stroke="#0E7C66" stroke-width="1.5"/></svg><strong>Online Store</strong></div></td>
+          <td class="num mono muted">$231,392</td>
+          <td class="num mono"><strong>$246,992</strong></td>
+          <td class="num mono pos">▲ +6.7%</td>
+          <td class="num">
+            <div class="share-cell">
+              <span class="mono">47.4%</span>
+              <div class="mini-bar-track"><div class="mini-bar" style="width:76%"></div></div>
+            </div>
+          </td>
+          <td class="num mono">6,916</td>
         </tr>
         
 
         <tr>
-          <td><strong>Retail Shop</strong></td>
-          <td class="num">$145,389</td>
-          <td class="num">$148,352</td>
-          <td class="num pos">+2.0%</td>
-          <td class="num">28.5%</td>
-          <td class="num">6,814</td>
+          <td><div class="entity-cell"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#FEF3C7"/><path d="M6 10L7.5 6.5H16.5L18 10V17.5H6V10Z" stroke="#B45309" stroke-width="1.7" stroke-linejoin="round"/></svg><strong>Retail Shop</strong></div></td>
+          <td class="num mono muted">$145,389</td>
+          <td class="num mono"><strong>$148,352</strong></td>
+          <td class="num mono pos">▲ +2.0%</td>
+          <td class="num">
+            <div class="share-cell">
+              <span class="mono">28.5%</span>
+              <div class="mini-bar-track"><div class="mini-bar" style="width:46%"></div></div>
+            </div>
+          </td>
+          <td class="num mono">6,814</td>
         </tr>
         
 
         <tr>
-          <td><strong>Subscriptions</strong></td>
-          <td class="num">$111,853</td>
-          <td class="num">$125,800</td>
-          <td class="num pos">+12.5%</td>
-          <td class="num">24.1%</td>
-          <td class="num">4,192</td>
+          <td><div class="entity-cell"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#DBEAFE"/><path d="M7.5 10.5C8.5 8 11 7 13.5 7.5C15.5 8 17 9.8 17 12M16.5 13.5C15.5 16 13 17 10.5 16.5C8.5 16 7 14.2 7 12" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round"/></svg><strong>Subscriptions</strong></div></td>
+          <td class="num mono muted">$111,853</td>
+          <td class="num mono"><strong>$125,800</strong></td>
+          <td class="num mono pos">▲ +12.5%</td>
+          <td class="num">
+            <div class="share-cell">
+              <span class="mono">24.1%</span>
+              <div class="mini-bar-track"><div class="mini-bar" style="width:39%"></div></div>
+            </div>
+          </td>
+          <td class="num mono">4,192</td>
         </tr>
         </tbody>
         </table>
       </div>
       <div class="card table-wrap" style="margin-bottom:0;">
-        <h2>Forecast Method Comparison (4-Month Holdout)</h2>
+        <h2>Method Accuracy Comparison (4m Holdout)</h2>
         <table>
           <thead>
             <tr><th>Method</th><th class="num">Avg Error %</th><th class="num">Avg Error $</th><th>Plain Explanation</th></tr>
           </thead>
           <tbody>
-        <tr>
-          <td><strong>Seasonal-Trend (Selected)</strong></td>
-          <td class="num">&plusmn;2.1%</td>
-          <td class="num">&plusmn;$1,791</td>
-          <td>Captures both your monthly growth trend and holiday peaks.</td>
+        <tr class="selected-row">
+          <td>
+            <strong>Seasonal-Trend (Selected)</strong>
+            <span class="win-badge">WINNER</span>
+          </td>
+          <td class="num mono">&plusmn;2.1%</td>
+          <td class="num mono">&plusmn;$1,791</td>
+          <td class="muted">Captures both your monthly growth trend and holiday peaks.</td>
         </tr>
         
 
-        <tr>
-          <td><strong>3-Month Moving Avg</strong></td>
-          <td class="num">&plusmn;18.8%</td>
-          <td class="num">&plusmn;$16,697</td>
-          <td>Misses recurring seasonal spikes like Nov–Dec holidays.</td>
+        <tr class="">
+          <td>
+            <strong>3-Month Moving Avg</strong>
+            
+          </td>
+          <td class="num mono">&plusmn;18.8%</td>
+          <td class="num mono">&plusmn;$16,697</td>
+          <td class="muted">Misses recurring seasonal spikes like Nov–Dec holidays.</td>
         </tr>
         
 
-        <tr>
-          <td><strong>Same Month Last Year</strong></td>
-          <td class="num">&plusmn;20.0%</td>
-          <td class="num">&plusmn;$17,203</td>
-          <td>Captures seasonality but ignores year-over-year business growth.</td>
+        <tr class="">
+          <td>
+            <strong>Same Month Last Year</strong>
+            
+          </td>
+          <td class="num mono">&plusmn;20.0%</td>
+          <td class="num mono">&plusmn;$17,203</td>
+          <td class="muted">Captures seasonality but ignores year-over-year business growth.</td>
         </tr>
         </tbody>
         </table>
@@ -286,6 +424,14 @@
     let customHistoryRev = [];
     let customForecast = [];
     let forecastChart = null;
+
+    const DARK_TOOLTIP = {
+      backgroundColor: "#141619",
+      titleColor: "#FFFFFF",
+      bodyColor: "#E7E5DF",
+      padding: 10,
+      cornerRadius: 8
+    };
 
     function fmtUsd(v) { return "$" + Math.round(v).toLocaleString(); }
 
@@ -361,12 +507,12 @@
 
       document.getElementById("monthlyTableBody").innerHTML = rows.map(r => `
         <tr>
-          <td><strong>${r.month}</strong></td>
-          <td class="num">${r.base_units.toLocaleString()}</td>
-          <td class="num">${r.recommended_stock_units.toLocaleString()}</td>
-          <td class="num">${fmtUsd(r.conservative_revenue)}</td>
-          <td class="num"><strong>${fmtUsd(r.base_revenue)}</strong></td>
-          <td class="num">${fmtUsd(r.upside_revenue)}</td>
+          <td><strong class="mono">${r.month}</strong></td>
+          <td class="num mono">${r.base_units.toLocaleString()}</td>
+          <td class="num mono">${r.recommended_stock_units.toLocaleString()}</td>
+          <td class="num mono muted">${fmtUsd(r.conservative_revenue)}</td>
+          <td class="num mono"><strong>${fmtUsd(r.base_revenue)}</strong></td>
+          <td class="num mono">${fmtUsd(r.upside_revenue)}</td>
         </tr>
       `).join("");
 
@@ -387,8 +533,8 @@
           datasets.push({
             label: "Actual Sales",
             data: histPad,
-            borderColor: "#0f172a",
-            backgroundColor: "#0f172a",
+            borderColor: "#141619",
+            backgroundColor: "#141619",
             borderWidth: 2.3,
             pointRadius: 2.5,
             tension: 0.2
@@ -398,8 +544,8 @@
           {
             label: "Upside Range",
             data: upSeries,
-            borderColor: "rgba(37, 99, 235, 0.25)",
-            backgroundColor: "rgba(59, 130, 246, 0.16)",
+            borderColor: "rgba(14, 124, 102, 0.25)",
+            backgroundColor: "rgba(14, 124, 102, 0.14)",
             borderWidth: 1,
             pointRadius: 0,
             fill: "+1",
@@ -408,7 +554,7 @@
           {
             label: "Conservative Floor",
             data: consSeries,
-            borderColor: "rgba(37, 99, 235, 0.25)",
+            borderColor: "rgba(14, 124, 102, 0.25)",
             borderWidth: 1,
             pointRadius: 0,
             fill: false,
@@ -417,7 +563,7 @@
           {
             label: "Expected Forecast",
             data: baseSeries,
-            borderColor: "#2563eb",
+            borderColor: "#0E7C66",
             borderDash: [6, 4],
             borderWidth: 2.7,
             pointRadius: 4,
@@ -433,9 +579,15 @@
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: "index", intersect: false },
-            plugins: { legend: { position: "bottom" } },
+            plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: DARK_TOOLTIP },
             scales: {
-              y: { beginAtZero: true, ticks: { callback: v => `$${Number(v).toLocaleString()}` } }
+              x: { grid: { display: false } },
+              y: {
+                beginAtZero: true,
+                border: { display: false },
+                grid: { color: "#ECEAE4" },
+                ticks: { callback: v => `$${Number(v).toLocaleString()}` }
+              }
             }
           }
         });

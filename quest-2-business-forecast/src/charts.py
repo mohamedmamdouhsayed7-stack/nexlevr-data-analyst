@@ -1,4 +1,4 @@
-"""Publication-grade matplotlib charts for the business owner report and slides."""
+"""Publication-grade matplotlib charts synced to the Editorial Analytics palette."""
 
 from __future__ import annotations
 
@@ -14,9 +14,9 @@ from .forecaster import BusinessForecastBundle
 plt.rcParams.update(
     {
         "font.family": "DejaVu Sans",
-        "axes.edgecolor": "#CBD5E1",
+        "axes.edgecolor": "#E7E5DF",
         "axes.linewidth": 0.9,
-        "grid.color": "#E2E8F0",
+        "grid.color": "#ECEAE4",
         "grid.linestyle": "--",
         "grid.linewidth": 0.65,
         "figure.facecolor": "#FFFFFF",
@@ -34,7 +34,7 @@ def generate_forecast_charts(charts_dir: Path, bundle: BusinessForecastBundle) -
     charts_dir.mkdir(parents=True, exist_ok=True)
     paths: dict[str, Path] = {}
 
-    # 1. Total Revenue History + 6-Month Scenario Band with callouts
+    # 1. Total Revenue History + 6-Month Scenario Band
     hist_m = bundle.history_months
     fc_m = bundle.forecast_months
     all_m = hist_m + fc_m
@@ -47,16 +47,15 @@ def generate_forecast_charts(charts_dir: Path, bundle: BusinessForecastBundle) -
     fc_up = [last_actual] + [m.upside_revenue for m in bundle.monthly_totals]
 
     fig, ax = plt.subplots(figsize=(9.8, 4.5), dpi=220)
-    ax.axvspan(len(hist_m) - 0.5, len(all_m) - 0.5, color="#EFF6FF", alpha=0.55)
-    ax.plot(x_hist, bundle.history_total_revenue, color="#0F172A", linewidth=2.4, marker="o", markersize=3.8, label="Actual Sales (24m)")
-    ax.plot(x_fc, fc_base, color="#2563EB", linewidth=2.7, linestyle="--", marker="o", markersize=5, label="Expected Forecast (Base)")
-    ax.fill_between(x_fc, fc_cons, fc_up, color="#60A5FA", alpha=0.28, label="Conservative – Upside Range")
+    ax.axvspan(len(hist_m) - 0.5, len(all_m) - 0.5, color="#F7F6F3", alpha=0.95)
+    ax.plot(x_hist, bundle.history_total_revenue, color="#141619", linewidth=2.4, marker="o", markersize=3.8, label="Actual Sales (24m)")
+    ax.plot(x_fc, fc_base, color="#0E7C66", linewidth=2.7, linestyle="--", marker="o", markersize=5, label="Expected Forecast (Base)")
+    ax.fill_between(x_fc, fc_cons, fc_up, color="#0E7C66", alpha=0.16, label="Conservative – Upside Range")
 
-    ax.axvline(x=len(hist_m) - 0.5, color="#64748B", linestyle=":", linewidth=1.3)
+    ax.axvline(x=len(hist_m) - 0.5, color="#9CA3AF", linestyle=":", linewidth=1.3)
     top_y = max(max(bundle.history_total_revenue), max(fc_up)) * 1.14
-    ax.text(len(hist_m) + 0.4, top_y * 0.93, "6-MONTH FORECAST →", fontsize=8.5, fontweight="bold", color="#1D4ED8")
+    ax.text(len(hist_m) + 0.4, top_y * 0.93, "6-MONTH FORECAST →", fontsize=8.5, fontweight="bold", color="#0E7C66")
 
-    # Annotate latest actual and final forecast endpoint
     ax.annotate(
         f"${last_actual:,.0f}",
         xy=(x_hist[-1], last_actual),
@@ -64,7 +63,7 @@ def generate_forecast_charts(charts_dir: Path, bundle: BusinessForecastBundle) -
         textcoords="offset points",
         fontsize=8,
         fontweight="bold",
-        color="#0F172A",
+        color="#141619",
     )
     ax.annotate(
         f"${fc_base[-1]:,.0f}",
@@ -73,22 +72,22 @@ def generate_forecast_charts(charts_dir: Path, bundle: BusinessForecastBundle) -
         textcoords="offset points",
         fontsize=8.5,
         fontweight="bold",
-        color="#1D4ED8",
+        color="#0E7C66",
     )
 
     ax.set_ylim(0, top_y)
-    ax.set_title(f"{bundle.business_name}: 24-Month Sales History & 6-Month Forecast", fontsize=12.5, fontweight="bold", pad=12, color="#0F172A")
-    ax.set_ylabel("Monthly Revenue ($)", fontsize=10, color="#334155")
+    ax.set_title(f"{bundle.business_name}: 24-Month Sales History & 6-Month Forecast", fontsize=12.2, fontweight="bold", pad=12, color="#141619")
+    ax.set_ylabel("Monthly Revenue ($)", fontsize=10, color="#646873")
     ax.yaxis.set_major_formatter(mtick.StrMethodFormatter("${x:,.0f}"))
     tick_idx = list(range(0, len(all_m), 3))
     if (len(all_m) - 1) not in tick_idx:
         tick_idx.append(len(all_m) - 1)
     ax.set_xticks(tick_idx)
-    ax.set_xticklabels([_short_month_labels(all_m)[i] for i in tick_idx], fontsize=8.5)
+    ax.set_xticklabels([_short_month_labels(all_m)[i] for i in tick_idx], fontsize=8.5, color="#646873")
     ax.grid(True, axis="y")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.95, fontsize=8.5)
+    ax.legend(loc="upper left", frameon=True, facecolor="#FFFFFF", edgecolor="#E7E5DF", framealpha=0.96, fontsize=8.5)
     fig.tight_layout()
     p1 = charts_dir / "total_revenue_forecast.png"
     fig.savefig(p1)
@@ -103,26 +102,26 @@ def generate_forecast_charts(charts_dir: Path, bundle: BusinessForecastBundle) -
     width = 0.36
 
     fig, ax = plt.subplots(figsize=(7.8, 3.9), dpi=220)
-    b1 = ax.bar([i - width / 2 for i in x], bt_act, width=width, color="#0F172A", label="Actual Revenue")
-    b2 = ax.bar([i + width / 2 for i in x], bt_pred, width=width, color="#2563EB", label="Model Forecast")
-    ax.bar_label(b1, labels=[f"${v/1000:.1f}k" for v in bt_act], padding=3, fontsize=7.8, color="#0F172A")
-    ax.bar_label(b2, labels=[f"${v/1000:.1f}k" for v in bt_pred], padding=3, fontsize=7.8, color="#1D4ED8")
+    b1 = ax.bar([i - width / 2 for i in x], bt_act, width=width, color="#141619", label="Actual Revenue")
+    b2 = ax.bar([i + width / 2 for i in x], bt_pred, width=width, color="#0E7C66", label="Model Forecast")
+    ax.bar_label(b1, labels=[f"${v/1000:.1f}k" for v in bt_act], padding=3, fontsize=7.8, color="#141619")
+    ax.bar_label(b2, labels=[f"${v/1000:.1f}k" for v in bt_pred], padding=3, fontsize=7.8, color="#0E7C66", fontweight="bold")
 
     ax.set_ylim(0, max(max(bt_act), max(bt_pred)) * 1.18)
     ax.set_title(
         f"Accuracy Check on Last {len(bt_m)} Months (Avg Error: ±{bundle.backtest_mape_pct:.1f}%)",
-        fontsize=11.5,
+        fontsize=11.3,
         fontweight="bold",
         pad=10,
-        color="#0F172A",
+        color="#141619",
     )
     ax.yaxis.set_major_formatter(mtick.StrMethodFormatter("${x:,.0f}"))
     ax.set_xticks(x)
-    ax.set_xticklabels(bt_m, fontsize=9)
+    ax.set_xticklabels(bt_m, fontsize=9, color="#646873")
     ax.grid(True, axis="y")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(frameon=True, facecolor="white", fontsize=8.5)
+    ax.legend(frameon=True, facecolor="#FFFFFF", edgecolor="#E7E5DF", fontsize=8.5)
     fig.tight_layout()
     p2 = charts_dir / "backtest_accuracy.png"
     fig.savefig(p2)
@@ -136,20 +135,20 @@ def generate_forecast_charts(charts_dir: Path, bundle: BusinessForecastBundle) -
     cx = list(range(len(ch_names)))
 
     fig, ax = plt.subplots(figsize=(7.8, 3.9), dpi=220)
-    c1 = ax.bar([i - width / 2 for i in cx], last_6, width=width, color="#94A3B8", label="Last 6 Months Actual")
-    c2 = ax.bar([i + width / 2 for i in cx], next_6, width=width, color="#059669", label="Next 6 Months Forecast")
-    ax.bar_label(c1, labels=[f"${v/1000:.0f}k" for v in last_6], padding=3, fontsize=8, color="#475569")
-    ax.bar_label(c2, labels=[f"${v/1000:.0f}k" for v in next_6], padding=3, fontsize=8, fontweight="bold", color="#065F46")
+    c1 = ax.bar([i - width / 2 for i in cx], last_6, width=width, color="#B8B4AA", label="Last 6 Months Actual")
+    c2 = ax.bar([i + width / 2 for i in cx], next_6, width=width, color="#B45309", label="Next 6 Months Forecast")
+    ax.bar_label(c1, labels=[f"${v/1000:.0f}k" for v in last_6], padding=3, fontsize=8, color="#646873")
+    ax.bar_label(c2, labels=[f"${v/1000:.0f}k" for v in next_6], padding=3, fontsize=8, fontweight="bold", color="#92400E")
 
     ax.set_ylim(0, max(max(last_6), max(next_6)) * 1.18)
-    ax.set_title("6-Month Channel Outlook (Actual vs Forecast)", fontsize=11.5, fontweight="bold", pad=10, color="#0F172A")
+    ax.set_title("6-Month Channel Outlook (Actual vs Forecast)", fontsize=11.3, fontweight="bold", pad=10, color="#141619")
     ax.yaxis.set_major_formatter(mtick.StrMethodFormatter("${x:,.0f}"))
     ax.set_xticks(cx)
-    ax.set_xticklabels(ch_names, fontsize=9.5)
+    ax.set_xticklabels(ch_names, fontsize=9.5, color="#141619")
     ax.grid(True, axis="y")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(frameon=True, facecolor="white", fontsize=8.5)
+    ax.legend(frameon=True, facecolor="#FFFFFF", edgecolor="#E7E5DF", fontsize=8.5)
     fig.tight_layout()
     p3 = charts_dir / "channel_demand_outlook.png"
     fig.savefig(p3)
@@ -160,14 +159,14 @@ def generate_forecast_charts(charts_dir: Path, bundle: BusinessForecastBundle) -
     bm_sorted = sorted(bundle.model_benchmarks, key=lambda b: b.mape_pct, reverse=True)
     bm_names = [b.model_name for b in bm_sorted]
     bm_mapes = [b.mape_pct for b in bm_sorted]
-    bm_colors = ["#2563EB" if b.is_selected else "#94A3B8" for b in bm_sorted]
+    bm_colors = ["#0E7C66" if b.is_selected else "#B8B4AA" for b in bm_sorted]
 
     fig, ax = plt.subplots(figsize=(7.8, 3.3), dpi=220)
     bars = ax.barh(bm_names, bm_mapes, color=bm_colors, height=0.52)
-    ax.bar_label(bars, labels=[f"±{v:.1f}% error" for v in bm_mapes], padding=6, fontsize=9, fontweight="bold", color="#0F172A")
+    ax.bar_label(bars, labels=[f"±{v:.1f}% error" for v in bm_mapes], padding=6, fontsize=9, fontweight="bold", color="#141619")
     ax.set_xlim(0, max(bm_mapes) * 1.32)
-    ax.set_title("Forecast Error by Method (Lower = More Accurate)", fontsize=10.8, fontweight="bold", pad=10, color="#0F172A", loc="left")
-    ax.set_xlabel("Average Monthly Error (%)", fontsize=9.5, color="#334155")
+    ax.set_title("Forecast Error by Method (Lower = More Accurate)", fontsize=10.8, fontweight="bold", pad=10, color="#141619", loc="left")
+    ax.set_xlabel("Average Monthly Error (%)", fontsize=9.5, color="#646873")
     ax.grid(True, axis="x")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
